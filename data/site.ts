@@ -39,7 +39,7 @@ export const FACTS = {
   asOf: '2026-12-10',
   specVersion: '0.1 (draft)',
   fixtures: 348,
-  decisions: 27,
+  decisions: 28,
   options: 12,
   kinds: 7,
 };

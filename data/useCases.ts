@@ -48,6 +48,13 @@ export const FITS: Fit[] = [
         catch: 'An automated rollback that loops: it needs loop limits.',
       },
       {
+        title: 'A shared board for a swarm',
+        line: 'Past about a hundred agents, a board that shows every post to everyone fills every context and has many agents do the same work. A feed shows each post to the few agents whose record fits it.',
+        why: 'A reply that names `to` is the feed, and the notes agents leave are its record: no new engine feature, and identical agents grow into specialists.',
+        catch: 'A few percent of posts go untaken unless the feed keeps a slot for exploring.',
+        built: '`npm run demo feed` in the demos repo (decision 0028)',
+      },
+      {
         title: 'A team decides how its agents run',
         line: 'Agent contributions land as desk items; two reviewers reach quorum; a lead gates the merge, an effect; budgets bound what any agent may spend.',
         why: 'The rules stop travelling as private prompt context and become a file the team can read, argue with and version in git.',

@@ -26,7 +26,7 @@ const SECTIONS: { n: string; heading: string; kind: 'normative' | 'informative';
 
 const APPENDICES = ['A. Walk-through: one alert', 'B. Out of version 0.1', 'C. The engine in this repository', 'D. A page for human neurons', 'E. Where each rule lives'];
 
-/** The decision records, in order: number, file slug, a short title. From docs/decisions/ on 2026-12-10. */
+/** The decision records, in order: number, file slug, a short title. From docs/decisions/ on 2026-12-10 (0028 included). */
 const DECISIONS: [string, string, string][] = [
   ['0001', 'spec-v0', 'Specification version 0'],
   ['0002', 'alert-storm-mapping', 'The alert storm as a network file'],
@@ -55,6 +55,7 @@ const DECISIONS: [string, string, string][] = [
   ['0025', 'the-trace-carries-at', 'The trace carries at'],
   ['0026', 'what-crosses-a-link', 'What crosses a link'],
   ['0027', 'a-run-may-mount-mcp-servers', 'A run may mount MCP servers'],
+  ['0028', 'a-feed-per-neuron', 'A feed per neuron'],
 ];
 
 const FIXTURE_AREAS = ['routing', 'threshold', 'staleness', 'hops', 'composed', 'failures', 'ordering', 'runend', 'level1', 'observer', 'stream', 'budget', 'effect', 'human', 'ground', 'descriptive', 'may', 'neuronfile', 'maxinflight', 'each', 'retry'];
@@ -145,7 +146,7 @@ export default function Spec() {
             <a href={DECISIONS_URL} className="font-mono text-sm text-cyan hover:text-ink">All decision records &rarr;</a>
           </div>
           <p className="mt-3 max-w-3xl text-ink-soft">
-            The history of the contract, from the first version on 2026-11-03 to mounting MCP servers in a run on 2026-12-05. Each one records the
+            The history of the contract, from the first version on 2026-11-03 to a feed per neuron on 2026-12-10. Each one records the
             question, the options, what was chosen and why.
           </p>
           <ol className="mt-8 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">

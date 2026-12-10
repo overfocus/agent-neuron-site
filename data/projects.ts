@@ -33,7 +33,7 @@ export const PROJECTS: Project[] = [
     line: 'The specification, its conformance fixtures, and the Rust engine (`neuron-engine`).',
     purpose:
       'The contract every other project leans on. A network file says which programs exist, how they are linked and what rules each one carries; the engine checks the file, runs it, and writes a trace of everything that happened. The engine uses the Rust standard library only.',
-    shows: ['The SPEC (version 0.1, draft) and 27 decision records', '348 conformance fixtures any engine must pass', 'An MCP server (`neuron-engine mcp`) so agents can check and run networks', 'Peers on other machines, a desk for people, confinement to what a neuron `may` touch'],
+    shows: ['The SPEC (version 0.1, draft) and 28 decision records', '348 conformance fixtures any engine must pass', 'An MCP server (`neuron-engine mcp`) so agents can check and run networks', 'Peers on other machines, a desk for people, confinement to what a neuron `may` touch'],
     visibility: 'public',
     repo: `${GH}/agent-neuron`,
     run: 'git clone https://github.com/overfocus/agent-neuron && cd agent-neuron\nnpm run demo:network',
@@ -45,7 +45,7 @@ export const PROJECTS: Project[] = [
     line: 'Neuron Space: a network drawn in 3D before any traffic, then the run played across its links.',
     purpose:
       'Pick a network file and see its shape; run it and watch every signal travel, then scrub back through the kept trace. It talks to the engine over MCP through a small bridge, and can attach to a run another process started.',
-    shows: ['A network file is enough to draw a network', 'The live event stream and the trace are the same events', 'Attach mode follows any run that writes `runs/current.json`'],
+    shows: ['A network file is enough to draw a network', 'The live event stream and the trace are the same events', 'Attach mode follows any run that writes `runs/current.json`', 'A swarm view for a hub and hundreds of agents: every item a particle in its topic’s colour, specialists gathering into clusters'],
     visibility: 'public',
     repo: `${GH}/agent-neuron-viz`,
     run: '(cd ../agent-neuron/rust-engine && cargo build)\nnpm install && npm run dev   # http://localhost:5180',
@@ -57,8 +57,8 @@ export const PROJECTS: Project[] = [
     name: 'agent-neuron-demos',
     line: 'The decision surface: people and agents deciding together on the engine’s desk.',
     purpose:
-      'Seven small demos where agents do the work, the network file holds the team’s rules, and people decide on the desk, each with their own link. Every answer is recorded with who and why. Everything is invented: the people, the app, the patches, the refunds.',
-    shows: ['Quorum by `threshold`, a lead’s gate on an `effect`', 'Budgets that refuse a call before it starts', 'An ant colony on the ground: trails that strengthen and evaporate'],
+      'Eight small demos where agents do the work, the network file holds the team’s rules, and people decide on the desk, each with their own link. Every answer is recorded with who and why. Everything is invented: the people, the app, the patches, the refunds.',
+    shows: ['Quorum by `threshold`, a lead’s gate on an `effect`', 'Budgets that refuse a call before it starts', 'An ant colony on the ground: trails that strengthen and evaporate', 'A feed per agent against a broadcast: a sixth of the traffic, and identical agents that grow into specialists (decision 0028)'],
     visibility: 'public',
     repo: `${GH}/agent-neuron-demos`,
     run: 'git clone https://github.com/overfocus/agent-neuron-demos && cd agent-neuron-demos\nnpm run setup && npm run watch colony',
