@@ -13,6 +13,8 @@ export type Step = {
   after?: string[];
   spec?: { href: string; label: string };
   lab?: { href: string; label: string };
+  /** Any other page worth reading next (a decision record, say). */
+  also?: { href: string; label: string };
 };
 
 const length = `// Passes a draft that is long enough to publish.
@@ -93,6 +95,57 @@ const composed = `{
     { "from": "checks", "to": "publish" }
   ]
 }`;
+
+const feedBoard = `// A feed: one long-lived process. Each post goes only to the agent with the
+// best record on its topic (the least busy one breaks a tie); each note an
+// agent sends back adds to its record.
+import readline from "node:readline";
+const agents = process.argv.slice(2);
+const record = {}, load = {};
+for (const a of agents) { record[a] = {}; load[a] = 0; }
+const send = (m) => console.log(JSON.stringify(m));
+let ready = false;
+for await (const line of readline.createInterface({ input: process.stdin })) {
+  const m = JSON.parse(line);
+  if (!ready) { ready = true; send({ v: 1, type: "ready", maxInflight: 1 }); continue; }
+  if (m.type === "ping") { send({ type: "pong", n: m.n }); continue; }
+  if (m.type !== "signal") { send({ type: "quiet", re: m.re }); continue; }
+  const p = m.payload;
+  if (p.note) { record[p.agent][p.topic] = (record[p.agent][p.topic] ?? 0) + 1; send({ type: "quiet", re: m.re }); continue; }
+  const best = [...agents].sort((a, b) => (record[b][p.topic] ?? 0) - (record[a][p.topic] ?? 0) || load[a] - load[b])[0];
+  load[best]++;
+  send({ type: "answer", re: m.re, payload: p, to: [best] });
+}`;
+
+const feedAgent = `// An agent takes up every post it is shown, and says so: a note back to the board.
+const [id] = process.argv.slice(2);
+const post = JSON.parse(await new Response(process.stdin).text());
+console.log(JSON.stringify({ note: true, agent: id, topic: post.topic, post: post.id }));`;
+
+const feedNet = `{
+  "version": 0,
+  "name": "feed",
+  "description": "A board that shows each post to one agent, chosen by its record, and learns from their notes.",
+  "neurons": [
+    { "id": "posts", "description": "Where posts enter.", "source": true },
+    { "id": "board", "description": "Names who sees each post.", "serve": ["node", "board.mjs", "ada", "lin", "sam"] },
+    { "id": "ada", "description": "An agent.", "run": ["node", "agent.mjs", "ada"], "maxHops": 2 },
+    { "id": "lin", "description": "An agent.", "run": ["node", "agent.mjs", "lin"], "maxHops": 2 },
+    { "id": "sam", "description": "An agent.", "run": ["node", "agent.mjs", "sam"], "maxHops": 2 }
+  ],
+  "links": [
+    { "from": "posts", "to": "board" },
+    { "from": "board", "to": "ada" }, { "from": "ada", "to": "board" },
+    { "from": "board", "to": "lin" }, { "from": "lin", "to": "board" },
+    { "from": "board", "to": "sam" }, { "from": "sam", "to": "board" }
+  ]
+}`;
+
+const feedPosts = `{"at": 0, "source": "posts", "payload": {"id": "p1", "topic": "tides"}}
+{"at": 300, "source": "posts", "payload": {"id": "p2", "topic": "glass"}}
+{"at": 600, "source": "posts", "payload": {"id": "p3", "topic": "clocks"}}
+{"at": 900, "source": "posts", "payload": {"id": "p4", "topic": "tides"}}
+{"at": 1200, "source": "posts", "payload": {"id": "p5", "topic": "glass"}}`;
 
 export const STEPS: Step[] = [
   {
@@ -248,6 +301,38 @@ ran review-composed: 11 events`,
     lab: { href: `${LAB}/composed`, label: 'A composed neuron' },
   },
   {
+    id: 'feed',
+    title: 'A feed: the answer names who sees it',
+    body: [
+      'Every answer goes along every outgoing link, so a board linked to a hundred agents shows every post to all hundred. An answer may instead name `to`, a few of its links, and then only those see it. A neuron that decides who sees what is a feed. Nothing new in the engine: decision 0028 measured this as a pattern and kept it one.',
+      'The board here is a `serve` neuron: one long-lived process speaking JSON lines, so it can remember. It says `ready`, then gets one `signal` line per input and answers each by its `re`. It shows each post to the agent with the best record on its topic, and the agents’ notes are that record.',
+    ],
+    code: [
+      { file: 'board.mjs', lang: 'js', body: feedBoard },
+      { file: 'agent.mjs', lang: 'js', body: feedAgent },
+      { file: 'feed.network.json', lang: 'json', body: feedNet },
+      { file: 'posts.jsonl', lang: 'json', body: feedPosts },
+      {
+        lang: 'sh',
+        body: `neuron-engine run feed.network.json --inputs posts.jsonl --trace trace.json
+ran feed: 35 events
+
+grep '"type":"signal"' trace.json | grep -o '"from":"board","to":\\[[^]]*\\]'
+"from":"board","to":["ada"]
+"from":"board","to":["lin"]
+"from":"board","to":["sam"]
+"from":"board","to":["ada"]
+"from":"board","to":["lin"]`,
+      },
+    ],
+    after: [
+      'Three topics went to three agents in turn; then the second tides post went back to ada and the second glass post back to lin, because their notes made them the ones with a record. The board and the agents form a loop, so the agents carry `maxHops` and `check` accepts it. A program never sees who sent a signal, so each agent puts its own name in its note.',
+      'At scale this is the difference between a blizzard and a few clean threads. With 24 identical agents and 240 posts, a feed of three agents plus one at random showed each agent 40 posts instead of 240, cut the work done twice from about 2,160 to about 350, left 3 to 4% of posts untaken, and grew a specialist for every topic: the routing is what made identical agents differ. Watch it in Neuron Space with the demos’ `feed`.',
+    ],
+    spec: { href: specAnchor('3.2 Level 1: serve'), label: 'SPEC 3.2: level 1, and a reply’s to' },
+    also: { href: 'https://github.com/overfocus/agent-neuron/blob/main/docs/decisions/0028-a-feed-per-neuron.md', label: 'Decision 0028: a feed per neuron' },
+  },
+  {
     id: 'people',
     title: 'People are neurons too',
     body: [
@@ -262,8 +347,8 @@ ran review-composed: 11 events`,
     id: 'watch',
     title: 'Watch it, and go further',
     body: [
-      'Add `--stream run.jsonl` to any run to get the events live as they happen. Neuron Space (agent-neuron-viz) draws a network file in 3D and plays the stream or a kept trace across it. The demos repo runs seven decision scenarios end to end in one line.',
-      'From here: `serve` neurons (one long-lived process speaking JSON lines, for speed or state), `http` neurons, budgets per trace, `retry`, `each` to fan one answer out into many signals, `maxInflight`, peers on other machines, and `neuron-engine mcp` so an agent can check and run networks itself.',
+      'Add `--stream run.jsonl` to any run to get the events live as they happen. Neuron Space (agent-neuron-viz) draws a network file in 3D and plays the stream or a kept trace across it. The demos repo runs eight scenarios end to end in one line, the feed among them.',
+      'From here: `http` neurons, budgets per trace, `retry`, `each` to fan one answer out into many signals, `maxInflight`, peers on other machines, and `neuron-engine mcp` so an agent can check and run networks itself.',
     ],
     code: [{ lang: 'sh', body: `git clone https://github.com/overfocus/agent-neuron-demos && cd agent-neuron-demos\nnpm run setup && npm run watch colony` }],
     lab: { href: LAB, label: 'The whole series on kevinferron.com' },

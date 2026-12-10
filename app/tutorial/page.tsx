@@ -48,10 +48,11 @@ export default function Tutorial() {
                   {s.after.map((p, j) => <p key={j}><Md text={p} /></p>)}
                 </div>
               )}
-              {(s.spec || s.lab) && (
+              {(s.spec || s.lab || s.also) && (
                 <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
                   {s.spec && <a href={s.spec.href} className="text-cyan hover:text-ink">{s.spec.label} &rarr;</a>}
                   {s.lab && <a href={s.lab.href} className="text-ink-soft hover:text-green">In the series: {s.lab.label} &rarr;</a>}
+                  {s.also && <a href={s.also.href} className="text-ink-soft hover:text-green">{s.also.label} &rarr;</a>}
                 </p>
               )}
             </section>
