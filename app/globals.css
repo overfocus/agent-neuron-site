@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* agent-neuron: the brand mark's colours. A near-black page, the neon green of the mark (#39ff00) for signals and
+   links, its cyan (#22d3ee) for the second accent. Body text is off-white at 15.8:1; soft text 8.6:1; the green on
+   the page is 15.4:1. Motion is limited to the hero's travelling signals, and it stops under reduced motion. */
+:root {
+  --bg: #0a0a0a;
+  --panel: #111312;
+  --panel-2: #161a17;
+  --ink: #e8ece9;
+  --ink-soft: #a3aca6;
+  --rule: #26302a;
+  --green: #39ff00;
+  --green-dim: #1f8f00;
+  --cyan: #22d3ee;
+  --amber: #fbbf24;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-green: var(--green);
+  --color-green-dim: var(--green-dim);
+  --color-cyan: var(--cyan);
+  --color-amber: var(--amber);
+}
+
+html { background: var(--bg); color: var(--ink); color-scheme: dark; }
+body { font-family: var(--font-sans); }
+::selection { background: var(--green); color: #000; }
+
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+
+/* Inline code in prose. */
+.prose-an code { font-family: var(--font-mono); font-size: 0.88em; color: var(--green); background: var(--panel-2); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose-an a { color: var(--cyan); text-decoration: underline; }
+.prose-an a:hover { color: var(--ink); }
+
+@keyframes travel { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+.signal { stroke-dasharray: 6 114; animation: travel 2.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .signal { stroke-dasharray: none; opacity: 0; }
+}
+
+/* A grid item holding a code block must be allowed to shrink below the code's width (the block scrolls instead). */
+.grid > * { min-width: 0; }
