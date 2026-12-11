@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { NetworkDiagram } from '@/components/NetworkDiagram';
+import { Viewer } from '@/components/viewer/Viewer';
 import { CodeBlock } from '@/components/CodeBlock';
 import { Md } from '@/components/Md';
 import { FACTS, LAB, REPO } from '@/data/site';
@@ -58,12 +58,19 @@ export default function Home() {
               </a>
             </div>
           </div>
-          <div className="rounded-xl border border-rule bg-panel p-4">
-            <NetworkDiagram className="h-auto w-full" />
-            <p className="px-2 pb-1 text-sm text-ink-soft">
-              The tutorial’s network: two cheap checks, a judge that acts only when both agree, and a publish step that is never cut once it starts.
-            </p>
-          </div>
+          <Viewer
+            id="review"
+            hero
+            heightClass="h-[340px] sm:h-[400px]"
+            caption={
+              <p>
+                The tutorial&rsquo;s network, replaying a real run: three drafts in, two checks, a judge that acts only when
+                both agree, and a publish step that is never cut once it starts. <span className="text-ink">d2</span> is too
+                short, <span className="text-ink">d3</span> carries a banned word, so only <span className="text-ink">d1</span>{' '}
+                reaches publish. Click any neuron to see what it handled.
+              </p>
+            }
+          />
         </div>
       </section>
 
@@ -113,6 +120,51 @@ if alert.get("severity") == "crit":
               }}
             />
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Watch a run</h2>
+        <p className="prose-an mt-3 max-w-3xl leading-relaxed text-ink-soft">
+          Twelve ants, seven food sources and a nest, with no one in charge. Each ant is its own long-lived process with
+          its own response threshold; it forages when the colony is hungry enough for it. The trail is the engine&rsquo;s:
+          the nest lays pheromone on the ground it came from, the engine evaporates it, and a return that names no
+          destination is routed by the draw. Every number here is from that run.
+        </p>
+        <Viewer
+          id="colony"
+          className="mt-6"
+          heightClass="h-[420px] sm:h-[520px]"
+          caption={
+            <p>
+              The colony demo from agent-neuron-demos, replayed from its trace. Ants are small and hide their labels until
+              you click one; links brighten where the nest has laid pheromone and darken as the engine evaporates it.
+            </p>
+          }
+        />
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+          <div className="prose-an space-y-4 leading-relaxed text-ink-soft">
+            <p>
+              The demos are how the project is measured, not only shown: each run asserts its own outcome, and the numbers in the copy come
+              from those runs. <span className="text-ink">setup</span> builds the engine and the viewer next to the demos;{' '}
+              <span className="text-ink">watch</span> opens the 3D view and runs the demo into it, live.
+            </p>
+            <p>
+              Swap <span className="font-mono text-green">colony</span> for <span className="font-mono text-green">quorum</span>,{' '}
+              <span className="font-mono text-green">backlog</span>, <span className="font-mono text-green">spend</span>,{' '}
+              <span className="font-mono text-green">refunds</span>, <span className="font-mono text-green">companies</span>,{' '}
+              <span className="font-mono text-green">oncall</span> or <span className="font-mono text-green">feed</span>.
+            </p>
+          </div>
+          <CodeBlock
+            code={{
+              lang: 'sh',
+              body: `git clone https://github.com/overfocus/agent-neuron-demos
+cd agent-neuron-demos
+npm run setup
+npm run watch colony`,
+            }}
+          />
         </div>
       </section>
 

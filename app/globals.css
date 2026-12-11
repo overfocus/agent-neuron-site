@@ -53,3 +53,36 @@ a { text-underline-offset: 3px; }
 
 /* A grid item holding a code block must be allowed to shrink below the code's width (the block scrolls instead). */
 .grid > * { min-width: 0; }
+
+/* The 3D viewer: a dark well for the scene to sit in, CSS2D labels over the canvas, and the clock under it. */
+.viewer-stage {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, #10171a 0%, rgb(10 10 10 / 0) 70%),
+    var(--bg);
+  cursor: grab;
+}
+.viewer-stage:active { cursor: grabbing; }
+.vlabels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vlabels .vlabel {
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: rgb(10 10 10 / 0.72);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+.vlabels .vlabel.inner { opacity: 0.7; }
+.vlabels .vlabel.composed { color: #c4b5fd; }
+.vlabels .vlabel.human { color: #f9a8d4; }
+.vlabels .vlabel.effect { color: var(--amber); }
+.vlabels .vlabel.walker { opacity: 0; }
+.vlabels .vlabel.walker.chosen { opacity: 1; }
+.vlabels .vlabel.waiting { border-color: #7c5a12; color: var(--amber); }
+.vlabels .vlabel.chosen { border-color: var(--green); color: var(--green); }
+
+input[type='range'].vscrub { accent-color: var(--green); }
+

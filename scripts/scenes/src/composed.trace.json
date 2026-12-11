@@ -1,0 +1,32 @@
+{
+  "format": "agent-neuron-trace",
+  "version": 1,
+  "demo": "review-composed",
+  "description": "",
+  "library": "0.0.0",
+  "engine": "agent-neuron-rust",
+  "ids": {"signal":"run-numbered","trace":"run-numbered"},
+  "neurons": [
+    {"id":"drafts","kind":"source","description":"<source> neuron"},
+    {"id":"checks","kind":"composed","description":"Composed: both checks and the judge."},
+    {"id":"publish","kind":"run","description":"<run> neuron"}
+  ],
+  "links": [
+    {"from":"drafts","to":"checks"},
+    {"from":"checks","to":"publish"}
+  ],
+  "events": [
+    {"type":"signal","t":0,"id":"1","from":"drafts","to":["checks"],"trace":"1","hops":0,"payload":{"type":"json","data":{"id":"d1","text":"A short note about the garden."}}},
+    {"type":"signal","t":0,"id":"3","from":"drafts","to":["checks"],"trace":"3","hops":0,"payload":{"type":"json","data":{"id":"d2","text":"Too short."}}},
+    {"type":"signal","t":0,"id":"5","from":"drafts","to":["checks"],"trace":"5","hops":0,"payload":{"type":"json","data":{"id":"d3","text":"Lorem ipsum, a placeholder that slipped in."}}},
+    {"type":"answer","t":739,"id":"23","from":"checks","to":["drafts"],"trace":"1","replyTo":"1","hops":1,"payload":{"type":"json","data":{"id":"d1","passed":["length","words"]}}},
+    {"type":"signal","t":739,"id":"24","from":"checks","to":["publish"],"trace":"1","cause":"23","hops":2,"payload":{"type":"json","data":{"id":"d1","passed":["length","words"]}}},
+    {"type":"answer","t":999,"id":"25","from":"publish","to":["checks"],"trace":"1","replyTo":"24","hops":3,"payload":{"type":"json","data":{"published":"d1"}}},
+    {"type":"finished","t":999,"trace":"1","status":"done"},
+    {"type":"quiet","t":2404,"id":"26","from":"checks","to":["drafts"],"trace":"5","replyTo":"5","hops":1},
+    {"type":"finished","t":2404,"trace":"5","status":"done"},
+    {"type":"quiet","t":2404,"id":"27","from":"checks","to":["drafts"],"trace":"3","replyTo":"3","hops":1},
+    {"type":"finished","t":2404,"trace":"3","status":"done"}
+  ],
+  "summary": {}
+}

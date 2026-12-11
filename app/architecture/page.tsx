@@ -217,6 +217,10 @@ export default function Architecture() {
 
         <section aria-labelledby="modes">
           <H2 id="modes">Ways to run it</H2>
+          <p className="mt-3 max-w-3xl text-ink-soft">
+            Each mode is one command against a network file. The tutorial runs the first two end to end, with the output they print;
+            everything below the command is the engine&rsquo;s, not a wrapper&rsquo;s.
+          </p>
           <div className="mt-6 space-y-4">
             {MODES.map(([m, cmd, d]) => (
               <div key={m} className="grid gap-3 rounded-xl border border-rule p-5 lg:grid-cols-[7rem_1fr]">

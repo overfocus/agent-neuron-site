@@ -1,0 +1,47 @@
+{
+  "format": "agent-neuron-trace",
+  "version": 1,
+  "demo": "review",
+  "description": "Two cheap checks; a judge that acts only when both agree; a publish step that is never cut.",
+  "library": "0.0.0",
+  "engine": "agent-neuron-rust",
+  "ids": {"signal":"run-numbered","trace":"run-numbered"},
+  "neurons": [
+    {"id":"drafts","kind":"source","description":"Where drafts enter."},
+    {"id":"length","kind":"run","description":"Passes a draft of 20 characters or more."},
+    {"id":"words","kind":"run","description":"Passes a draft with no banned words."},
+    {"id":"judge","kind":"run","description":"Acts once both checks pass the same draft.","options":{"threshold":2,"within":2000}},
+    {"id":"publish","kind":"run","description":"Appends the draft's id to published.txt."}
+  ],
+  "links": [
+    {"from":"drafts","to":"length"},
+    {"from":"drafts","to":"words"},
+    {"from":"length","to":"judge"},
+    {"from":"words","to":"judge"},
+    {"from":"judge","to":"publish"}
+  ],
+  "events": [
+    {"type":"signal","t":0,"id":"1","from":"drafts","to":["length","words"],"trace":"1","hops":0,"payload":{"type":"json","data":{"id":"d1","text":"A short note about the garden."}}},
+    {"type":"signal","t":0,"id":"2","from":"drafts","to":["length","words"],"trace":"2","hops":0,"payload":{"type":"json","data":{"id":"d2","text":"Too short."}}},
+    {"type":"signal","t":0,"id":"3","from":"drafts","to":["length","words"],"trace":"3","hops":0,"payload":{"type":"json","data":{"id":"d3","text":"Lorem ipsum, a placeholder that slipped in."}}},
+    {"type":"answer","t":303,"id":"4","from":"length","to":["drafts"],"trace":"1","replyTo":"1","hops":1,"payload":{"type":"json","data":{"id":"d1","ok":"length"}}},
+    {"type":"signal","t":303,"id":"5","from":"length","to":["judge"],"trace":"1","cause":"4","hops":2,"payload":{"type":"json","data":{"id":"d1","ok":"length"}}},
+    {"type":"quiet","t":303,"id":"6","from":"length","to":["drafts"],"trace":"2","replyTo":"2","hops":1},
+    {"type":"answer","t":306,"id":"7","from":"words","to":["drafts"],"trace":"1","replyTo":"1","hops":1,"payload":{"type":"json","data":{"id":"d1","ok":"words"}}},
+    {"type":"signal","t":306,"id":"8","from":"words","to":["judge"],"trace":"1","cause":"7","hops":2,"payload":{"type":"json","data":{"id":"d1","ok":"words"}}},
+    {"type":"answer","t":306,"id":"9","from":"length","to":["drafts"],"trace":"3","replyTo":"3","hops":1,"payload":{"type":"json","data":{"id":"d3","ok":"length"}}},
+    {"type":"signal","t":306,"id":"10","from":"length","to":["judge"],"trace":"3","cause":"9","hops":2,"payload":{"type":"json","data":{"id":"d3","ok":"length"}}},
+    {"type":"answer","t":314,"id":"11","from":"words","to":["drafts"],"trace":"2","replyTo":"2","hops":1,"payload":{"type":"json","data":{"id":"d2","ok":"words"}}},
+    {"type":"signal","t":314,"id":"12","from":"words","to":["judge"],"trace":"2","cause":"11","hops":2,"payload":{"type":"json","data":{"id":"d2","ok":"words"}}},
+    {"type":"quiet","t":322,"id":"13","from":"words","to":["drafts"],"trace":"3","replyTo":"3","hops":1},
+    {"type":"answer","t":551,"id":"14","from":"judge","to":["words"],"trace":"1","replyTo":"8","hops":3,"payload":{"type":"json","data":{"id":"d1","passed":["length","words"]}}},
+    {"type":"signal","t":551,"id":"15","from":"judge","to":["publish"],"trace":"1","cause":"14","hops":4,"payload":{"type":"json","data":{"id":"d1","passed":["length","words"]}}},
+    {"type":"answer","t":787,"id":"16","from":"publish","to":["judge"],"trace":"1","replyTo":"15","hops":5,"payload":{"type":"json","data":{"published":"d1"}}},
+    {"type":"finished","t":787,"trace":"1","status":"done"},
+    {"type":"drop","t":2306,"id":"10","from":"length","to":["judge"],"trace":"3","cause":"9","hops":2,"neuron":"judge","reason":"expired","payload":{"type":"json","data":{"id":"d3","ok":"length"}}},
+    {"type":"finished","t":2306,"trace":"3","status":"done"},
+    {"type":"drop","t":2314,"id":"12","from":"words","to":["judge"],"trace":"2","cause":"11","hops":2,"neuron":"judge","reason":"expired","payload":{"type":"json","data":{"id":"d2","ok":"words"}}},
+    {"type":"finished","t":2314,"trace":"2","status":"done"}
+  ],
+  "summary": {}
+}

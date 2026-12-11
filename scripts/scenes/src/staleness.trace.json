@@ -1,0 +1,43 @@
+{
+  "format": "agent-neuron-trace",
+  "version": 1,
+  "demo": "review",
+  "description": "Two cheap checks; a judge that acts only when both agree; a publish step that is never cut.",
+  "library": "0.0.0",
+  "engine": "agent-neuron-rust",
+  "ids": {"signal":"run-numbered","trace":"run-numbered"},
+  "neurons": [
+    {"id":"drafts","kind":"source","description":"Where drafts enter."},
+    {"id":"length","kind":"run","description":"Passes a draft of 20 characters or more."},
+    {"id":"words","kind":"run","description":"Passes a draft with no banned words."},
+    {"id":"judge","kind":"run","description":"Acts once both checks pass the same draft.","options":{"threshold":2,"within":2000}},
+    {"id":"publish","kind":"run","description":"Appends the draft's id to published.txt."}
+  ],
+  "links": [
+    {"from":"drafts","to":"length"},
+    {"from":"drafts","to":"words"},
+    {"from":"length","to":"judge"},
+    {"from":"words","to":"judge"},
+    {"from":"judge","to":"publish"}
+  ],
+  "events": [
+    {"type":"signal","t":0,"id":"1","from":"drafts","to":["length","words"],"trace":"1","hops":0,"payload":{"type":"json","data":{"id":"d4","text":"First go at the garden note."}},"replaces":"garden-note"},
+    {"type":"signal","t":5,"id":"2","from":"drafts","to":["length","words"],"trace":"2","hops":0,"payload":{"type":"json","data":{"id":"d5","text":"Second, better go at the garden note."}},"replaces":"garden-note"},
+    {"type":"drop","t":5,"id":"1","from":"drafts","to":["length","words"],"trace":"1","hops":0,"neuron":"length","reason":"replaced","phase":"running","payload":{"type":"json","data":{"id":"d4","text":"First go at the garden note."}}},
+    {"type":"note","t":5,"neuron":"length","what":"cancel"},
+    {"type":"note","t":5,"neuron":"length","what":"term"},
+    {"type":"drop","t":5,"id":"1","from":"drafts","to":["length","words"],"trace":"1","hops":0,"neuron":"words","reason":"replaced","phase":"running","payload":{"type":"json","data":{"id":"d4","text":"First go at the garden note."}}},
+    {"type":"note","t":5,"neuron":"words","what":"cancel"},
+    {"type":"note","t":5,"neuron":"words","what":"term"},
+    {"type":"finished","t":183,"trace":"1","status":"done"},
+    {"type":"answer","t":248,"id":"3","from":"words","to":["drafts"],"trace":"2","replyTo":"2","hops":1,"payload":{"type":"json","data":{"id":"d5","ok":"words"}}},
+    {"type":"signal","t":248,"id":"4","from":"words","to":["judge"],"trace":"2","cause":"3","hops":2,"payload":{"type":"json","data":{"id":"d5","ok":"words"}},"replaces":"garden-note"},
+    {"type":"answer","t":249,"id":"5","from":"length","to":["drafts"],"trace":"2","replyTo":"2","hops":1,"payload":{"type":"json","data":{"id":"d5","ok":"length"}}},
+    {"type":"signal","t":249,"id":"6","from":"length","to":["judge"],"trace":"2","cause":"5","hops":2,"payload":{"type":"json","data":{"id":"d5","ok":"length"}},"replaces":"garden-note"},
+    {"type":"answer","t":477,"id":"7","from":"judge","to":["length"],"trace":"2","replyTo":"6","hops":3,"payload":{"type":"json","data":{"id":"d5","passed":["words","length"]}}},
+    {"type":"signal","t":477,"id":"8","from":"judge","to":["publish"],"trace":"2","cause":"7","hops":4,"payload":{"type":"json","data":{"id":"d5","passed":["words","length"]}},"replaces":"garden-note"},
+    {"type":"answer","t":740,"id":"9","from":"publish","to":["judge"],"trace":"2","replyTo":"8","hops":5,"payload":{"type":"json","data":{"published":"d5"}}},
+    {"type":"finished","t":740,"trace":"2","status":"done"}
+  ],
+  "summary": {}
+}
