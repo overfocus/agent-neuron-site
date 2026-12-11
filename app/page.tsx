@@ -61,7 +61,7 @@ export default function Home() {
           <Viewer
             id="review"
             hero
-            heightClass="h-[340px] sm:h-[400px]"
+            heightClass="h-[280px] sm:h-[320px]"
             caption={
               <p>
                 The tutorial&rsquo;s network, replaying a real run: three drafts in, two checks, a judge that acts only when

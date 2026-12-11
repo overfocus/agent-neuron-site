@@ -114,8 +114,10 @@ function place(net: NetworkDesc, prefix: string, level: number, parent?: string)
     .force('charge', forceManyBody<Node>().strength(-25))
     .force('collide', forceCollide<Node>((n) => n.radius + 1.2).strength(1))
     .force('x', forceX<Node>((n) => (n.depth - maxDepth / 2) * STEP).strength(placed.length ? 0.05 : 0.9))
-    .force('y', forceY<Node>(0).strength(0.05))
-    .force('z', forceZ<Node>(0).strength(0.05))
+    // A laid-out network (no `at`) is read left to right, so the flow keeps the horizontal and the layers stay
+    // close to one plane; a file that places its own neurons keeps its map as written.
+    .force('y', forceY<Node>(0).strength(placed.length ? 0.05 : 0.5))
+    .force('z', forceZ<Node>(0).strength(placed.length ? 0.05 : 0.2))
     .stop()
     .tick(300);
 

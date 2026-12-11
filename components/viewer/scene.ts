@@ -18,6 +18,8 @@ const FLASH_MS = 550;
 const MAX_PULSES = 400;
 /** A walker's drawn size against an ordinary neuron's: many small things moving. */
 const WALKER_SIZE = 0.32;
+/** How far the hero's idle turn swings either side of the front view. */
+const IDLE_TURN = (20 * Math.PI) / 180;
 
 export interface NeuronStats {
   sent: number;
@@ -63,7 +65,9 @@ export class NetworkScene {
   readonly renderer: THREE.WebGLRenderer;
   private labels = new CSS2DRenderer();
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
+  // A long lens: a node nearer the camera stays close in size to one behind it, so a layout reads as a graph
+  // rather than a photograph.
+  private camera = new THREE.PerspectiveCamera(36, 1, 0.1, 4000);
   private controls: OrbitControls;
   private graph = new THREE.Group();
   private pulses: Pulse[] = [];
@@ -157,41 +161,62 @@ export class NetworkScene {
   }
 
   /**
-   * Put the camera where the whole drawing fits, with a little air round it: the extent across and down the view,
-   * not one sphere, so a wide or tall network fills the frame instead of floating in it.
+   * Put the camera where the whole drawing fits, with a little air round it: each neuron's own depth plus the angle
+   * its extent subtends, and the farthest wins. Combining the widest and the deepest separately pushes the camera
+   * back past both, which leaves a small network floating in its frame.
    */
   private fit(): void {
     if (!this.points.length) return;
     const fovY = THREE.MathUtils.degToRad(this.camera.fov) / 2;
     const fovX = Math.atan(Math.tan(fovY) * Math.max(0.2, this.camera.aspect));
-    const right = new THREE.Vector3(0, 1, 0).cross(this.viewDir);
-    if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
-    right.normalize();
-    const up = new THREE.Vector3().crossVectors(this.viewDir, right).normalize();
+    const up = new THREE.Vector3(0, 1, 0);
+    const tanX = Math.tan(fovX);
+    const tanY = Math.tan(fovY);
     const d = new THREE.Vector3();
-    let across = 0;
-    let down = 0;
-    let deep = 0;
+    const dir = new THREE.Vector3();
+    // The idle turn swings the camera within IDLE_TURN either side of the front view: fit the widest swing so the
+    // picture never clips mid-turn and never zooms.
+    const yaws = this.turning ? [0, IDLE_TURN, -IDLE_TURN] : [0];
+    let dist = 0;
     for (const p of this.points) {
       d.copy(p.pos).sub(this.center);
-      across = Math.max(across, Math.abs(d.dot(right)) + p.radius);
-      down = Math.max(down, Math.abs(d.dot(up)) + p.radius);
-      deep = Math.max(deep, d.dot(this.viewDir) + p.radius);
+      for (const yaw of yaws) {
+        dir.copy(this.viewDir).applyAxisAngle(up, yaw);
+        const right = new THREE.Vector3(0, 1, 0).cross(dir);
+        if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+        right.normalize();
+        const upAxis = new THREE.Vector3().crossVectors(dir, right).normalize();
+        const need = Math.max(
+          (Math.abs(d.dot(right)) + p.radius) / tanX,
+          (Math.abs(d.dot(upAxis)) + p.radius) / tanY,
+        );
+        dist = Math.max(dist, d.dot(dir) + need);
+      }
     }
-    const dist = Math.max(down / Math.tan(fovY), across / Math.tan(fovX)) * 1.06 + Math.max(0, deep);
-    this.camera.position.copy(this.center).addScaledVector(this.viewDir, dist);
+    this.fitDist = dist * 1.06;
+    this.placeCamera(0);
     this.controls.target.copy(this.center);
     this.controls.update();
+  }
+
+  /** The camera at the idle turn's angle `phase` (radians), `fitDist` back from the centre. */
+  private placeCamera(phase: number): void {
+    const dir = this.viewDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), phase);
+    this.camera.position.copy(this.center).addScaledVector(dir, this.fitDist);
+    this.camera.lookAt(this.center);
   }
 
   private center = new THREE.Vector3();
   private points: { pos: THREE.Vector3; radius: number }[] = [];
   private viewDir = new THREE.Vector3(0.06, 0.28, 1).normalize();
+  private fitDist = 30;
+  /** The hero turns slowly while nobody touches it; the fit reserves the whole swing. */
+  private turning = false;
 
-  /** A slow turn while nobody is touching it; the hero asks for it. */
+  /** A slow turn while nobody is touching it; the hero asks for it, and touching it stops the turn. */
   setAutoRotate(on: boolean): void {
-    this.controls.autoRotate = on && !this.reducedMotion.matches;
-    this.controls.autoRotateSpeed = 0.35;
+    this.turning = on && !this.reducedMotion.matches;
+    if (this.nodes.size) this.fit();
   }
 
   clear(): void {
@@ -512,7 +537,8 @@ export class NetworkScene {
     }
     const fk = Math.max(0, 1 - (now - this.failAt) / 1200);
     this.renderer.setClearColor(new THREE.Color(0x000000).lerp(new THREE.Color('#5a1020'), fk * 0.6), fk * 0.6);
-    this.controls.update();
+    if (this.turning) this.placeCamera(Math.sin(now / 7000) * IDLE_TURN);
+    else this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);
   }
@@ -536,7 +562,14 @@ export class NetworkScene {
   private pickOnClick(): void {
     const el = this.renderer.domElement;
     let down: [number, number] | null = null;
-    el.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
+    el.addEventListener('pointerdown', (e) => {
+      down = [e.clientX, e.clientY];
+      // Once a person takes the camera, it is theirs: the idle turn stops for good.
+      if (this.turning) {
+        this.turning = false;
+        this.controls.target.copy(this.center);
+      }
+    });
     el.addEventListener('pointerup', (e) => {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !this.animation) return;
       const r = el.getBoundingClientRect();
