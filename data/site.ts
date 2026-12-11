@@ -36,9 +36,9 @@ export const NAV = [
 
 /** Numbers quoted on the site, as of the date beside them. Update them together. */
 export const FACTS = {
-  asOf: '2026-12-10',
+  asOf: '2026-12-11',
   specVersion: '0.1 (draft)',
-  fixtures: 348,
+  fixtures: 354,
   decisions: 28,
   options: 12,
   kinds: 7,

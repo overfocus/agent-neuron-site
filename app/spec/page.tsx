@@ -137,6 +137,17 @@ export default function Spec() {
               The proof that the text stands on its own: a TypeScript reference engine, a Python engine written from the spec alone, and the Rust
               engine all passed the same fixtures. Decision 0023 kept only the Rust one.
             </p>
+            <p className="mt-6 text-sm leading-relaxed text-ink-soft">
+              Run them yourself: the fixtures start no processes and run on a virtual clock, so the whole suite takes seconds. The last line is
+              the count on this page, measured rather than quoted.
+            </p>
+            <CodeBlock
+              code={{
+                lang: 'sh',
+                body: `git clone https://github.com/overfocus/agent-neuron && cd agent-neuron\ncargo build --release --manifest-path rust-engine/Cargo.toml\nrust-engine/target/release/neuron-engine conform spec/fixtures`,
+              }}
+            />
+            <CodeBlock code={{ lang: 'out', body: `354 passed, 0 failed, 0 pending` }} />
           </div>
         </section>
 
