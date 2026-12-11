@@ -4,6 +4,7 @@
 // pause, scrub or step the run's clock; drag to orbit; click a neuron to read what it did. The scene draws the network
 // file the run used, laid out the way the viewer lays it out, with the palette of this page.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { NetworkDiagram } from '@/components/NetworkDiagram';
 import { EVENT_COLORS, KIND_COLORS } from './colors';
 import type { NetworkScene, NeuronStats } from './scene';
 import type { PlacedNeuron } from './layout';
@@ -60,6 +61,8 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
   const lastFired = useRef<TraceEvent | null>(null);
 
   const [ready, setReady] = useState<Ready>({ status: 'loading' });
+  /** A scene that cannot start (no WebGL, a failed import): the run's data is still here, the picture is not. */
+  const [fatal, setFatal] = useState<string | null>(null);
   const [isPlaying, setPlaying] = useState(false);
   const [clock, setClock] = useState(0);
   const [fired, setFired] = useState(0);
@@ -167,7 +170,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
         }
       })();
       if (!webgl) {
-        setReady({ status: 'error', message: 'This browser has no WebGL, so the 3D view cannot start.' });
+        setFatal('This browser has no WebGL, so the 3D view cannot start.');
         return;
       }
       const [{ NetworkScene }, { layout }, { trips }] = await Promise.all([
@@ -257,7 +260,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
         raf.current = requestAnimationFrame(tick);
       };
       raf.current = requestAnimationFrame(tick);
-    })().catch((e: Error) => setReady({ status: 'error', message: e.message }));
+    })().catch((e: Error) => setFatal(e.message));
 
     return () => {
       disposed = true;
@@ -333,10 +336,14 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
         {ready.status === 'loading' && (
           <p className="absolute inset-0 flex items-center justify-center font-mono text-xs text-ink-soft">loading the run…</p>
         )}
-        {ready.status === 'error' && (
-          <p className="absolute inset-0 flex items-center justify-center px-6 text-center font-mono text-xs text-ink-soft">
-            The 3D view could not start: {ready.message}
-          </p>
+        {(fatal || ready.status === 'error') && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+            {id === 'review' && <NetworkDiagram className="h-auto w-full max-w-xl opacity-90" />}
+            <p className="max-w-md font-mono text-xs text-ink-soft">
+              The 3D view could not start: {fatal ?? (ready.status === 'error' ? ready.message : '')}
+              {id === 'review' && ' The network is drawn above: drafts to two checks, both to a judge, then publish.'}
+            </p>
+          </div>
         )}
 
         {/* The neuron that was picked, with what it did in this run. */}
@@ -369,7 +376,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
           </div>
         )}
 
-        {!isPlaying && ready.status === 'ready' && fired === 0 && (
+        {!isPlaying && !fatal && ready.status === 'ready' && fired === 0 && (
           <button
             type="button"
             onClick={toggle}
@@ -388,7 +395,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
         <button
           type="button"
           onClick={toggle}
-          disabled={ready.status !== 'ready'}
+          disabled={ready.status !== 'ready' || !!fatal}
           className="flex h-8 w-8 items-center justify-center rounded border border-rule text-ink hover:border-green hover:text-green disabled:opacity-40"
           aria-label={isPlaying ? 'Pause the run' : 'Play the run'}
         >
@@ -401,7 +408,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
         <button
           type="button"
           onClick={() => { seek(0); setRunPlaying(false); }}
-          disabled={ready.status !== 'ready'}
+          disabled={ready.status !== 'ready' || !!fatal}
           className="h-8 rounded border border-rule px-2 font-mono text-[11px] text-ink-soft hover:border-green hover:text-green disabled:opacity-40"
         >
           restart
@@ -413,7 +420,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
           step={1}
           value={Math.round(clock)}
           onChange={(e) => { seek(Number(e.target.value)); setRunPlaying(false); }}
-          disabled={ready.status !== 'ready'}
+          disabled={ready.status !== 'ready' || !!fatal}
           aria-label="The run's clock, in milliseconds"
           className="vscrub h-1 min-w-[8rem] flex-1 cursor-pointer"
         />
@@ -460,7 +467,7 @@ export function Viewer({ id, caption, className = '', hero = false, heightClass 
               {k}
             </span>
           ))}
-          <span className="text-ink-soft/70">drag to orbit · click a neuron</span>
+          {!fatal && <span className="text-ink-soft/70">drag to orbit · click a neuron</span>}
         </span>
         {scenario && (
           <span className="block font-mono text-[11px] text-ink-soft/60">
