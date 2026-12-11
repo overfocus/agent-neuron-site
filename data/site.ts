@@ -28,6 +28,7 @@ export function specAnchor(heading: string): string {
 
 export const NAV = [
   { href: '/tutorial', label: 'Tutorial' },
+  { href: '/feed', label: 'Feed' },
   { href: '/architecture', label: 'Architecture' },
   { href: '/spec', label: 'Spec' },
   { href: '/projects', label: 'Projects' },

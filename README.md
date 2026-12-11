@@ -18,6 +18,16 @@ built from real runs by `node scripts/scenes/build.mjs`; the traces it reads are
 as the engine wrote them. A scene names the run it came from, and fails the build if an event names a neuron the network
 does not declare. three.js is loaded only by a page with a viewer.
 
+`/feed` embeds the whole viewer instead: `public/viewer/` is a build of agent-neuron-viz (with its static-scenario mode,
+`?scenario=<url>&side=<url>`) at base `/viewer/`, and `public/scenes/*.json.gz` are the broadcast/feed pair built from
+the demos' runs by `node scripts/scenes/swarm.mjs`. Regenerate both after a viewer change:
+
+```sh
+(cd ../agent-neuron-viz && npx vite build --base=/viewer/)
+rm -rf public/viewer && cp -R ../agent-neuron-viz/dist public/viewer
+node scripts/scenes/swarm.mjs
+```
+
 ```sh
 npm install
 npm run dev

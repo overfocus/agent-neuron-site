@@ -123,7 +123,7 @@ if alert.get("severity") == "crit":
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16">
+      <section id="watch" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-16">
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Watch a run</h2>
         <p className="prose-an mt-3 max-w-3xl leading-relaxed text-ink-soft">
           Twelve ants, seven food sources and a nest, with no one in charge. Each ant is its own long-lived process with

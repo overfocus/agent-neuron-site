@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Neuron Space, built by agent-neuron-viz and copied in: its own repo lints it.
+    "public/viewer/**",
   ]),
 ]);
 
