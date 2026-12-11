@@ -36,6 +36,7 @@ function Card({ p }: { p: Project }) {
         </ul>
         {p.run && <CodeBlock code={{ lang: 'sh', body: p.run }} />}
         <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
+          {p.watch && <a href={p.watch.href} className="text-green hover:text-ink">Watch: {p.watch.label} &rarr;</a>}
           {p.repo && <a href={p.repo} className="text-cyan hover:text-ink">GitHub &rarr;</a>}
           {p.lab && <a href={p.lab.href} className="text-ink-soft hover:text-green">Read: {p.lab.label} &rarr;</a>}
           {!p.repo && <span className="text-ink-soft">Not public: described here for what it is for.</span>}

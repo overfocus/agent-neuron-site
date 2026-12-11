@@ -16,6 +16,8 @@ export type Project = {
   repo?: string;
   run?: string;
   lab?: { href: string; label: string };
+  /** A live view of this project's run on this site (a page, not a repo). */
+  watch?: { href: string; label: string };
   shot?: { src: string; alt: string; width: number; height: number };
   role: 'core' | 'see' | 'build' | 'apply';
 };
@@ -63,6 +65,7 @@ export const PROJECTS: Project[] = [
     repo: `${GH}/agent-neuron-demos`,
     run: 'git clone https://github.com/overfocus/agent-neuron-demos\ncd agent-neuron-demos\nnpm run setup\nnpm run watch colony',
     lab: { href: `${LAB}/quorum`, label: 'The demo chapters, from Quorum' },
+    watch: { href: '/feed', label: 'the 120-agent broadcast against the feed' },
     shot: { src: '/shots/neuron-space-colony.png', alt: 'The colony demo in Neuron Space: ants as neurons walking trails between a nest and food.', width: 1440, height: 813 },
     role: 'build',
   },

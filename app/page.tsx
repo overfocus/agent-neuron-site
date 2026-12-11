@@ -167,6 +167,12 @@ npm run watch colony`,
             }}
           />
         </div>
+        <p className="mt-6 text-sm leading-relaxed text-ink-soft">
+          The biggest run on the site is the same viewer on 120 agents:{' '}
+          <Link href="/feed" className="text-cyan no-underline hover:underline">
+            a broadcast against a feed, side by side &rarr;
+          </Link>
+        </p>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16">
