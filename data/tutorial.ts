@@ -452,7 +452,7 @@ neuron-engine --version`,
       caption: 'This step’s run: the board names who sees each post, and each agent answers once and returns a note. Watch an arrow leave the board with one name on it, not three.',
     },
     spec: { href: specAnchor('3.2 Level 1: serve'), label: 'SPEC 3.2: level 1, and a reply’s to' },
-    also: { href: 'https://github.com/overfocus/agent-neuron/blob/main/docs/decisions/0028-a-feed-per-neuron.md', label: 'Decision 0028: a feed per neuron' },
+    also: { href: '/feed', label: 'The same board at 120 agents, in the project’s viewer' },
   },
   {
     id: 'people',
