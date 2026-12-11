@@ -29,7 +29,7 @@ const PILLARS = [
 
 const PATHS = [
   { href: '/tutorial', title: 'Tutorial', line: 'Build a small network a step at a time: a neuron, a file, agreement, staleness, an effect, composition.' },
-  { href: '/feed', title: 'The feed at scale', line: 'One board, 120 agents, 240 posts: a broadcast against a feed, side by side in the project’s own viewer.' },
+  { href: '/feed', title: 'The feed at scale', line: 'One board, 120 agents, 300 posts: a broadcast against a feed, side by side in the project’s own viewer.' },
   { href: '/architecture', title: 'Architecture', line: 'The model, the seven kinds and twelve options, how the engine’s one loop works, and the ways to run it.' },
   { href: '/spec', title: 'The spec', line: 'A map of SPEC 0.1 section by section, the decision records behind it, and how conformance works.' },
   { href: '/projects', title: 'Projects', line: 'Everything built on it: a 3D viewer, decision demos, a software factory, infrastructure maps, a stage, a city.' },

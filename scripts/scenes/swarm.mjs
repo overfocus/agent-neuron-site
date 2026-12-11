@@ -1,4 +1,4 @@
-// Builds the feed page's two swarm scenarios from a real pair of demo runs: the same 120 agents, the same 240 posts,
+// Builds the feed page's two swarm scenarios from a real pair of demo runs: the same 120 agents, the same 300 posts,
 // once broadcast (every agent sees every post) and once through the feed (a few agents per post). The viewer's static
 // mode plays them side by side on one clock.
 //
@@ -31,13 +31,13 @@ const PAIR = [
     file: 'feed-120',
     run: 'feed-feed',
     title: 'The feed: 3 agents per post, plus one at random',
-    note: 'npm run demo feed -- --agents 120 --posts 240 --mode feed',
+    note: 'npm run demo feed -- --agents 120 --posts 300 --mode feed',
   },
   {
     file: 'broadcast-120',
     run: 'feed-broadcast',
     title: 'The broadcast: every post to every agent',
-    note: 'npm run demo feed -- --agents 120 --posts 240 --mode broadcast',
+    note: 'npm run demo feed -- --agents 120 --posts 300 --mode broadcast',
   },
 ];
 

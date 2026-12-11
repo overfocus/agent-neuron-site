@@ -445,7 +445,7 @@ neuron-engine --version`,
     ],
     explain: [
       'The board and the agents form a loop, so the agents carry `maxHops` and `check` accepts the cycle. A program never sees who sent a signal, so each agent puts its own name in its note.',
-      'At scale this is the difference between a blizzard and a few clean threads. With 24 identical agents and 240 posts, a feed of three agents plus one at random showed each agent 40 posts instead of 240, cut duplicate work from about 2,160 to about 350, left 2% of posts untaken, and grew a specialist for 7 of the 8 topics: the routing is what made identical agents differ.',
+      'At scale this is the difference between a blizzard and a few clean threads. With 24 identical agents and 300 posts, a feed of three agents plus one at random showed each agent 40 posts instead of 240, cut duplicate work from about 2,160 to about 350, left 2% of posts untaken, and grew a specialist for 7 of the 8 topics: the routing is what made identical agents differ.',
     ],
     viewer: {
       id: 'feed',

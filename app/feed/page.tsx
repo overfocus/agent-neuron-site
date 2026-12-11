@@ -7,7 +7,7 @@ import { EmbeddedViewer } from '@/components/EmbeddedViewer';
 export const metadata: Metadata = {
   title: 'The feed, at scale',
   description:
-    'The same 240 posts and 120 identical agents, twice: every post to every agent, then a feed that names a few. The project’s own 3D viewer replays both runs side by side, from their traces.',
+    'The same 300 posts and 120 identical agents, twice: every post to every agent, then a feed that names a few. The project’s own 3D viewer replays both runs side by side, from their traces.',
   alternates: { canonical: '/feed' },
 };
 
@@ -33,7 +33,7 @@ export default function Feed() {
     <>
       <PageHead kicker="Live run · from agent-neuron-demos" title="One board, 120 agents: a broadcast against a feed">
         <p>
-          The same 240 posts, the same 120 identical agents, two routings side by side. On the left every post goes to
+          The same 300 posts, the same 120 identical agents, two routings side by side. On the left every post goes to
           every agent; on the right each post goes to the three with the best record on its topic, plus one at random.
           Both are real runs: the viewer is Neuron Space, the project’s own 3D view, built as a static app and playing
           each run’s kept trace.
@@ -72,7 +72,7 @@ export default function Feed() {
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">What the two runs counted</h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
           The viewer’s panel and this table are the same numbers, read off the runs: they are the viewer’s own count of
-          what each trace says. Both runs have 120 agents and 240 posts over the same eight topics.
+          what each trace says. Both runs have 120 agents and 300 posts over the same eight topics.
         </p>
         <div className="mt-6 overflow-x-auto rounded-xl border border-rule">
           <table className="w-full min-w-[520px] text-left text-sm">
@@ -141,7 +141,7 @@ export default function Feed() {
                 body: `git clone https://github.com/overfocus/agent-neuron-demos
 cd agent-neuron-demos
 npm run setup
-npm run watch feed -- --agents 120 --posts 240 --every 60`,
+npm run watch feed -- --agents 120 --posts 300 --every 60`,
               }}
             />
             <p className="mt-4 text-sm leading-relaxed text-ink-soft">
